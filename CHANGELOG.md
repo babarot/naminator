@@ -1,5 +1,7 @@
 # Changelog
 
+## [v0.3.2](https://github.com/babarot/naminator/compare/v0.3.1...v0.3.2) - 2026-12-03
+
 ## [v0.3.1](https://github.com/babarot/naminator/compare/v0.3.0...v0.3.1) - 2026-11-26
 
 ### Improvements
