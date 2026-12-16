@@ -38,6 +38,19 @@ Or with Go:
 $ go install github.com/babarot/naminator@latest
 ```
 
+## Verifying a release
+
+Each archive of a release, and its checksums file, comes with a [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds) made by the release workflow. Check that an archive you downloaded was built by that workflow from this repository with the [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify):
+
+```bash
+gh attestation verify naminator_Darwin_arm64.zip \
+  --repo babarot/naminator \
+  --signer-workflow babarot/naminator/.github/workflows/release.yaml \
+  --source-ref refs/heads/main
+```
+
+A checksum taken from the same release only shows that the download matches that release; the attestation also shows that the archive was built by this repository's release workflow, not uploaded from somewhere else. Releases before the first one with attestations have none.
+
 ## Quick start
 
 Pass the directories (or the files) of your photos:
