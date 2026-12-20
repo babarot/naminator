@@ -3,9 +3,6 @@ name: Go
 # On main, Release runs this before it releases
 on:
   pull_request:
-  schedule:
-  # Weekly, to catch newly published vulnerabilities in govulncheck
-  - cron: '0 0 * * 1'
   workflow_call:
   workflow_dispatch:
 
