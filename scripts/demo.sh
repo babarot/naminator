@@ -2,7 +2,8 @@
 # Record the demo GIFs with VHS in Docker and copy them to docs/.
 #
 # Usage: demo.sh [-e KEY=VAL ...] [NAME ...]
-#   NAME  a tape to record, without .tape (demo, ...); all when none
+#   NAME  a recording: a tape without .tape (demo, ...), or its light one
+#         (demo-light, ...); all when none
 #   -e    an environment variable for the recording containers
 set -euo pipefail
 
@@ -33,7 +34,8 @@ trap 'rm -f "$tapes_dir/.naminator"' EXIT
 
 if [[ ${#names[@]} -eq 0 ]]; then
   for tape in "$tapes_dir"/*.tape; do
-    names+=("$(basename "$tape" .tape)")
+    name="$(basename "$tape" .tape)"
+    names+=("$name" "$name-light")
   done
 fi
 
