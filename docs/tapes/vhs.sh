@@ -7,8 +7,12 @@
 # ffmpeg because VHS's built-in GIF output is unreliable in Docker on
 # macOS.
 #
+# Each tape is recorded on a dark and on a light background: NAME-light is
+# NAME.tape with its theme replaced by the one in theme-light.
+#
 # Usage: vhs.sh [-e KEY=VAL ...] [NAME ...]
-#   NAME  a tape to record, without .tape (demo, ...); all when none
+#   NAME  a recording: a tape without .tape (demo, ...), or its light one
+#         (demo-light, ...); all when none
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -16,7 +20,7 @@ VHS_IMAGE="naminator-vhs"
 FFMPEG_IMAGE="jrottenberg/ffmpeg:7-alpine"
 
 docker_flags=()
-tapes=()
+names=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -e)
@@ -24,37 +28,47 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     *)
-      if [[ ! -f "$SCRIPT_DIR/$1.tape" ]]; then
-        echo "No tape named $1 (looked for $SCRIPT_DIR/$1.tape)" >&2
+      if [[ ! -f "$SCRIPT_DIR/${1%-light}.tape" ]]; then
+        echo "No tape for $1 (looked for $SCRIPT_DIR/${1%-light}.tape)" >&2
         exit 2
       fi
-      tapes+=("$SCRIPT_DIR/$1.tape")
+      names+=("$1")
       shift
       ;;
   esac
 done
 
-if [[ ${#tapes[@]} -eq 0 ]]; then
-  tapes=("$SCRIPT_DIR"/*.tape)
+if [[ ${#names[@]} -eq 0 ]]; then
+  for tape in "$SCRIPT_DIR"/*.tape; do
+    name="$(basename "$tape" .tape)"
+    names+=("$name" "$name-light")
+  done
 fi
 
-# Build the image with tree installed (cached after the first build)
+# The tape of a light recording, written for as long as it is recorded
+light_tape="$SCRIPT_DIR/.light.tape"
+trap 'rm -f "$light_tape"' EXIT
+
+# Build the image with tree, and python3 for mock-exiftool, installed (cached after the first build)
 docker build -q -t "$VHS_IMAGE" "$SCRIPT_DIR"
 
-echo "Recording ${#tapes[@]} tapes ..."
+echo "Recording ${#names[@]} tapes ..."
 
-names=()
 failures=0
-for tape in "${tapes[@]}"; do
-  name="$(basename "$tape" .tape)"
-  names+=("$name")
+for name in "${names[@]}"; do
+  tape="$name.tape"
+  if [[ "$name" == *-light ]]; then
+    tape="$(basename "$light_tape")"
+    sed -e "/^Set Theme /{r $SCRIPT_DIR/theme-light
+d;}" -e "s/^Output .*/Output $name.mp4/" "$SCRIPT_DIR/${name%-light}.tape" > "$light_tape"
+  fi
   echo "  ▶ $name"
   if docker run --rm \
     --memory=2g --cpus=2 \
     -v "$SCRIPT_DIR":/data \
     -w /data \
     ${docker_flags[@]+"${docker_flags[@]}"} \
-    "$VHS_IMAGE" "$name.tape"; then
+    "$VHS_IMAGE" "$tape"; then
     echo "  ✓ $name"
   else
     echo "  ✗ $name"
@@ -81,4 +95,4 @@ for name in "${names[@]}"; do
   fi
 done
 
-echo "${#tapes[@]} tape(s) recorded."
+echo "${#names[@]} tape(s) recorded."

@@ -5,7 +5,10 @@ naminator
 
 naminator renames photos by when they were taken. It reads the shooting time from their EXIF data and moves each photo to the path you choose, such as `2026-10-04/2026-10-04_14-22-09.arw`. Before anything moves, it shows you every new path.
 
-![](./docs/demo.gif)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./docs/demo-light.gif">
+  <img alt="" src="./docs/demo.gif">
+</picture>
 
 - See every new path before renaming, as a list or as a tree of the directories they make
 - Choose the path with placeholders (the date and time, the camera, the original name, ...), or pick one of the presets
@@ -82,7 +85,10 @@ The mouse works too: the wheel moves, a click selects a line (a second click on 
 
 A format is the path photos are renamed to, with placeholders for their values. `/` makes directories, and the extension is added at the end. Press `i` to edit it: the paths follow each key, and a format that cannot be read says what is wrong. `ctrl+s` keeps it as the default.
 
-![](./docs/demo-format.gif)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./docs/demo-format-light.gif">
+  <img alt="" src="./docs/demo-format.gif">
+</picture>
 
 | Placeholder | Value |
 |---|---|
@@ -112,13 +118,19 @@ The presets that `tab` goes through:
 
 `v` shows the directories as they will be after renaming. A long run of files is folded to its ends, and the files worth a look stay in sight: those numbered `_1`, and those without a shooting time. With `--clean`, the directories left empty are shown as removed.
 
-![](./docs/demo-tree.gif)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./docs/demo-tree-light.gif">
+  <img alt="" src="./docs/demo-tree.gif">
+</picture>
 
 ## Without the screen
 
 `--yes` renames without asking. So does running without a terminal for input and output: in a pipe, with input from a file, in a script or in CI. Choose the format with `--format` or `--preset`, and add `--dry-run` to see what would be renamed without renaming.
 
-![](./docs/demo-yes.gif)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./docs/demo-yes-light.gif">
+  <img alt="" src="./docs/demo-yes.gif">
+</picture>
 
 ```console
 $ naminator --yes --preset "by date" --clean ~/Pictures/import
